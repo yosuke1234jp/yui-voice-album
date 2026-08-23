@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="結のvoice album">
+<title>結のvoice album</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F2F7;
+    --card:#FFFFFF;
+    --ink:#33313E;
+    --ink-soft:#6E6B7B;
+    --blue:#7C93A3;
+    --blue-deep:#566B7A;
+    --blush:#E8A9A3;
+    --gold:#E8B94E;
+    --sage:#93AD8B;
+    --line:#E7E3ED;
+    --radius:20px;
+    --shadow: 0 8px 24px rgba(64,54,84,0.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif; overscroll-behavior-y: contain;}
+  .display{font-family:'M PLUS Rounded 1c', sans-serif;}
+
+  #app{max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:140px; position:relative;}
+
+  header{padding:14px 20px 6px; display:flex; align-items:center; justify-content:space-between;}
+  header .logo{display:flex; align-items:center; gap:10px;}
+  header .logo .dot{width:34px;height:34px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--blush) 70%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6);}
+  header h1{font-size:16px; margin:0; font-weight:800; letter-spacing:0.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1;}
+  header .logo{min-width:0; flex:1;}
+  header .who{font-size:12px; color:var(--ink-soft); background:var(--card); padding:6px 12px;
+    border-radius:999px; box-shadow:var(--shadow); border:none;}
+
+  #setup{padding:40px 24px; text-align:center;}
+  #setup .dot-big{width:88px;height:88px;border-radius:50%; margin:0 auto 20px;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--blush) 75%);
+    animation: breathe 3.2s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+  #setup h2{font-weight:800; font-size:22px; margin-bottom:6px;}
+  #setup p{color:var(--ink-soft); font-size:14px; margin-bottom:26px; line-height:1.7;}
+  .name-choices{display:flex; gap:10px; justify-content:center; margin-bottom:14px;}
+  .name-choice{flex:1; max-width:140px; padding:16px 8px; border-radius:16px; border:2px solid var(--line);
+    background:var(--card); font-family:inherit; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer;}
+  .name-choice.active{border-color:var(--blue); background:#EEF3F5; color:var(--blue-deep);}
+  #customNameWrap{margin-top:6px;}
+  #customName{width:100%; padding:14px 16px; border-radius:14px; border:1.5px solid var(--line);
+    font-family:inherit; font-size:15px; background:var(--card);}
+  #setupGo{margin-top:20px; width:100%; padding:16px; border:none; border-radius:16px; background:var(--blue-deep);
+    color:#fff; font-family:'M PLUS Rounded 1c'; font-weight:700; font-size:16px; cursor:pointer;}
+
+  nav#tabs{position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px); border-top:1px solid var(--line); max-width:480px; margin:0 auto;
+    display:flex; padding:8px 10px calc(10px + env(safe-area-inset-bottom));}
+  nav#tabs button{flex:1; background:none; border:none; padding:8px 4px; font-family:'M PLUS Rounded 1c';
+    font-size:11px; color:var(--ink-soft); font-weight:700; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;}
+  nav#tabs button .icon{font-size:20px;}
+  nav#tabs button.active{color:var(--blue-deep);}
+
+  .view{display:none; padding:6px 20px 20px;}
+  .view.active{display:block;}
+
+  .record-stage{background:var(--card); border-radius:20px; padding:20px 18px; text-align:center; box-shadow:var(--shadow); margin-bottom:12px;}
+  .breath-wrap{position:relative; width:140px; height:140px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center;}
+  .ring{position:absolute; border-radius:50%; border:2px solid var(--blush); opacity:0;}
+  .idle .breath-core{width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fffdf9, var(--gold) 120%);
+    box-shadow: var(--shadow); display:flex; align-items:center; justify-content:center;
+    font-family:'M PLUS Rounded 1c'; font-weight:800; color:#7a5b12; font-size:15px; cursor:pointer; border:none;}
+  .recording .breath-core{width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--blush) 120%);
+    box-shadow: var(--shadow); display:flex; align-items:center; justify-content:center; flex-direction:column;
+    font-family:'M PLUS Rounded 1c'; font-weight:800; color:#7a3730; font-size:19px; cursor:pointer; border:none; animation:breathe 1.6s ease-in-out infinite;}
+  .recording .ring{animation:ripple 1.6s ease-out infinite; opacity:0.5;}
+  @keyframes ripple{0%{width:120px;height:120px; opacity:0.5;}100%{width:145px;height:145px; opacity:0;}}
+  .stage-label{color:var(--ink-soft); font-size:13px; margin-top:4px;}
+  .stage-label b{color:var(--ink); font-weight:700;}
+
+  #reasonPanel{margin-top:10px;}
+  .section-title{font-size:13px; font-weight:700; color:var(--ink-soft); margin:12px 4px 8px;}
+  .chip-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{padding:10px 14px; border-radius:999px; border:1.5px solid var(--line); background:var(--card);
+    font-family:inherit; font-size:14px; color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:6px;}
+  .chip .em{font-size:16px;}
+  .chip.selected{border-color:var(--sage); background:#EEF3EC; color:#3E5B36; font-weight:700;}
+  textarea#memo{width:100%; margin-top:6px; padding:14px; border-radius:14px; border:1.5px solid var(--line);
+    font-family:inherit; font-size:14px; resize:none; min-height:60px; background:var(--card);}
+  #saveBtn{width:100%; margin-top:20px; padding:16px; border:none; border-radius:16px; background:var(--blue-deep);
+    color:#fff; font-family:'M PLUS Rounded 1c'; font-weight:700; font-size:16px; cursor:pointer;}
+  #saveBtn:disabled{background:#C7CBD1; }
+  #skipTimer{margin-top:10px; background:none; border:none; color:var(--ink-soft); font-size:13px; text-decoration:underline; cursor:pointer;}
+  .mic-hint{font-size:11px; color:var(--ink-soft); margin-top:8px;}
+  .suggest-banner{display:flex; align-items:center; gap:10px; background:#F2ECF7; border:1.5px dashed var(--blue);
+    border-radius:14px; padding:12px 14px; margin-top:8px; font-size:13px; color:var(--blue-deep);}
+  .suggest-banner .em{font-size:20px;}
+  .suggest-banner b{font-weight:800;}
+  .chip.suggested{border-color:var(--gold); box-shadow:0 0 0 2px rgba(232,185,78,0.35);}
+
+  .day-group{margin-bottom:18px;}
+  .day-title{font-size:13px; font-weight:700; color:var(--ink-soft); margin:0 4px 8px;}
+  .group-header{background:var(--card); border-radius:14px; padding:12px 16px; margin-bottom:8px;
+    display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow); cursor:pointer;}
+  .group-header .g-label{font-size:13px; font-weight:700;}
+  .group-header .g-meta{font-size:12px; color:var(--ink-soft); display:flex; align-items:center; gap:6px;}
+  .group-header .g-icons{font-size:14px;}
+  #emptyHistory{text-align:center; color:var(--ink-soft); font-size:14px; padding:60px 20px; line-height:1.8;}
+
+  .history-toolbar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;}
+  .history-toolbar h4{font-size:12px; color:var(--ink-soft); margin:0; font-weight:700;}
+  #showAllBtn{font-size:11px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--card); color:var(--blue-deep); font-family:inherit; font-weight:700; cursor:pointer;}
+  #showAllBtn.active{border-color:var(--blue-deep); background:var(--blue-deep); color:#fff;}
+  .filter-chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; -webkit-overflow-scrolling:touch;}
+  .filter-chips::-webkit-scrollbar{display:none;}
+  .filter-chip{flex-shrink:0; padding:6px 12px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--card); font-family:inherit; font-size:12px; color:var(--ink-soft); cursor:pointer; white-space:nowrap;}
+  .filter-chip.selected{border-color:var(--sage); background:#EEF3EC; color:#3E5B36; font-weight:700;}
+
+  .entry .top-row{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .entry .time{font-size:12px; color:var(--ink-soft); white-space:nowrap;}
+  .entry .meta{font-size:12px; color:var(--ink-soft); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .entry .del{background:none; border:none; color:#C9A0A0; font-size:18px; padding:4px 6px; cursor:pointer; flex-shrink:0;}
+  .entry-rows{margin-top:8px; border-top:1px solid var(--line); padding-top:8px;}
+  .entry-row{display:flex; align-items:center; gap:8px; font-size:13px; padding:2px 0;}
+  .entry-row .row-label{width:74px; flex-shrink:0; color:var(--ink-soft); font-size:11px;}
+  .entry-row .row-value{flex:1; font-weight:700;}
+  .entry-row .row-value.pending{color:var(--gold); font-weight:400;}
+  .entry{background:var(--card); border-radius:16px; padding:14px 16px; margin-bottom:8px; box-shadow:var(--shadow);}
+  .entry .top{display:flex; align-items:center; gap:12px;}
+  .entry .em{font-size:26px; flex-shrink:0;}
+  .entry .info{flex:1; min-width:0;}
+  .feature-badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+  .feature-badge{font-size:11px; background:var(--bg); border:1px solid var(--line); border-radius:999px;
+    padding:3px 9px; color:var(--ink-soft); display:flex; align-items:center; gap:4px;}
+  .play-btn{width:100%; margin-top:10px; padding:8px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card); color:var(--blue-deep); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer;}
+  .play-btn:disabled{opacity:0.6;}
+  .play-progress{margin-top:8px; display:none;}
+  .play-progress.show{display:block;}
+  .progress-track{background:var(--line); border-radius:8px; height:6px; overflow:hidden; margin-bottom:4px;}
+  .progress-fill{height:100%; width:0%; background:var(--blue-deep); border-radius:8px;}
+  .progress-time{font-size:11px; color:var(--ink-soft); text-align:right;}
+
+  .stat-card{background:var(--card); border-radius:20px; padding:20px; margin-bottom:14px; box-shadow:var(--shadow);}
+  .stat-card h3{margin:0 0 14px; font-size:14px; color:var(--ink-soft); font-weight:700;}
+  .big-stat{display:flex; gap:18px;}
+  .big-stat div{flex:1; text-align:center;}
+  .big-stat .num{font-family:'M PLUS Rounded 1c'; font-size:26px; font-weight:800; color:var(--blue-deep);}
+  .big-stat .lab{font-size:11px; color:var(--ink-soft); margin-top:2px;}
+  .bar-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .bar-row .em{width:22px; text-align:center; font-size:16px;}
+  .bar-row .label{width:78px; font-size:12px; color:var(--ink-soft); flex-shrink:0;}
+  .bar-track{flex:1; background:#F0EDF4; border-radius:8px; height:16px; overflow:hidden;}
+  .bar-fill{height:100%; background:linear-gradient(90deg, var(--blue), var(--blush)); border-radius:8px;}
+  .bar-row .count{width:22px; text-align:right; font-size:12px; color:var(--ink-soft);}
+
+  .toast{position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:10px 18px; border-radius:999px; font-size:13px; opacity:0; pointer-events:none; transition:opacity 0.25s, transform 0.25s; z-index:50;}
+  .toast.show{opacity:0.95; transform:translateX(-50%) translateY(-6px);}
+
+  /* ---------- Live prediction ---------- */
+  #livePanel{margin-top:14px; text-align:left; display:none;}
+  #livePanel.show{display:block;}
+  .live-title{font-size:12px; color:var(--ink-soft); margin-bottom:8px; display:flex; justify-content:space-between;}
+  .live-row{display:flex; align-items:center; gap:8px; margin-bottom:6px;}
+  .live-row .em{width:20px; text-align:center; font-size:14px;}
+  .live-row .lab{width:76px; font-size:12px; color:var(--ink); flex-shrink:0;}
+  .live-track{flex:1; background:#EFECF3; border-radius:8px; height:14px; overflow:hidden;}
+  .live-fill{height:100%; background:linear-gradient(90deg, var(--blush), var(--gold)); border-radius:8px; transition:width 0.4s ease;}
+  .live-row .pct{width:34px; text-align:right; font-size:11px; color:var(--ink-soft);}
+  .live-note{font-size:11px; color:var(--ink-soft); margin-top:6px;}
+
+  /* ---------- Edit sheet ---------- */
+  .sheet-overlay{position:fixed; inset:0; background:rgba(51,49,62,0.4); z-index:60; display:none;
+    align-items:flex-end; justify-content:center;}
+  .sheet-overlay.show{display:flex;}
+  .sheet{background:var(--card); width:100%; max-width:480px; max-height:80vh; overflow-y:auto; border-radius:24px 24px 0 0;
+    padding:22px 20px calc(24px + env(safe-area-inset-bottom)); animation:slideup 0.22s ease-out;}
+  @keyframes slideup{from{transform:translateY(16px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .sheet h3{margin:0 0 16px; font-family:'M PLUS Rounded 1c'; font-size:16px;}
+  .sheet textarea{width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line); font-family:inherit; font-size:14px; resize:none; min-height:60px; background:#FBFAFC;}
+  .sheet-actions{display:flex; gap:10px; margin-top:18px;}
+  .sheet-actions button{flex:1; padding:14px; border-radius:14px; border:none; font-family:'M PLUS Rounded 1c'; font-weight:700; font-size:15px; cursor:pointer;}
+  .sheet-cancel{background:#EFEDF2; color:var(--ink-soft);}
+  .sheet-save{background:var(--blue-deep); color:#fff;}
+  .reason-pending{color:var(--gold); font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="setup" style="display:none;">
+    <div class="dot-big"></div>
+    <h2 class="display">結のvoice albumへようこそ</h2>
+    <p>赤ちゃんの泣き声を記録して、<br>ふたりで傾向をつかんでいきましょう。<br>まずはあなたのお名前を選んでください。</p>
+    <div class="name-choices">
+      <button class="name-choice" data-name="パパ">パパ</button>
+      <button class="name-choice" data-name="ママ">ママ</button>
+    </div>
+    <div id="customNameWrap">
+      <input id="customName" type="text" placeholder="またはニックネームを入力">
+    </div>
+    <button id="setupGo">はじめる</button>
+  </div>
+
+  <div id="mainWrap" style="display:none;">
+    <header>
+      <div class="logo"><div class="dot"></div><h1 class="display">結のvoice album</h1></div>
+      <button class="who" id="whoBtn"></button>
+    </header>
+
+    <section class="view active" id="view-record">
+      <div class="record-stage">
+        <div class="breath-wrap idle" id="breathWrap">
+          <div class="ring"></div>
+          <button class="breath-core" id="coreBtn">泣きはじめ</button>
+        </div>
+        <div class="stage-label" id="stageLabel">タップして記録スタート</div>
+        <div id="livePanel">
+          <div class="live-title"><span>🔮 リアルタイム予測</span><span id="liveCount"></span></div>
+          <div id="liveBars"></div>
+          <div class="live-note" id="liveNote"></div>
+        </div>
+      </div>
+
+      <div id="reasonPanel" style="display:none;">
+        <div id="suggestBanner"></div>
+        <div class="section-title">どうして泣いてると思う？(ひとつ選択)</div>
+        <div class="chip-grid" id="reasonChips"></div>
+
+        <div class="section-title">結局どうしたら泣き止んだ？(任意)</div>
+        <div class="chip-grid" id="actionChips"></div>
+
+        <div class="section-title">メモ(任意)</div>
+        <textarea id="memo" placeholder="気づいたことがあれば自由に..."></textarea>
+
+        <div class="mic-hint">理由が今わからなくても保存できます。あとで履歴から入力・修正できます。</div>
+        <button id="saveBtn">記録を保存</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="history-toolbar">
+        <h4>結果で絞り込み</h4>
+        <button id="showAllBtn">すべて表示</button>
+      </div>
+      <div class="filter-chips" id="filterChips"></div>
+      <div id="historyList"></div>
+      <div id="emptyHistory" style="display:none;">まだ記録がありません。<br>「記録」タブから最初のログをつけてみましょう。</div>
+    </section>
+
+    <section class="view" id="view-stats">
+      <div class="stat-card">
+        <h3>全体サマリー</h3>
+        <div class="big-stat">
+          <div><div class="num" id="statTotal">0</div><div class="lab">総記録数</div></div>
+          <div><div class="num" id="statToday">0</div><div class="lab">今日</div></div>
+          <div><div class="num" id="statAvgDur">–</div><div class="lab">平均継続</div></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <h3>🔮 予測の的中率</h3>
+        <div class="big-stat">
+          <div><div class="num" id="statAccuracy">–</div><div class="lab">音声予測が当たった割合</div></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <h3>理由の内訳</h3>
+        <div id="reasonStats"></div>
+      </div>
+      <div class="stat-card">
+        <h3>時間帯の傾向</h3>
+        <div id="timeStats"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav id="tabs" style="display:none;">
+    <button class="tab-btn active" data-view="record"><span class="icon">🎙️</span>記録</button>
+    <button class="tab-btn" data-view="history"><span class="icon">📖</span>履歴</button>
+    <button class="tab-btn" data-view="stats"><span class="icon">📊</span>統計</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="sheet-overlay" id="editSheet">
+    <div class="sheet">
+      <h3>記録を編集</h3>
+      <div class="section-title">理由</div>
+      <div class="chip-grid" id="editReasonChips"></div>
+      <div class="section-title">結局どうしたら泣き止んだ？(任意)</div>
+      <div class="chip-grid" id="editActionChips"></div>
+      <div class="section-title">メモ(任意)</div>
+      <textarea id="editMemo"></textarea>
+      <div class="sheet-actions">
+        <button class="sheet-cancel" id="editCancel">キャンセル</button>
+        <button class="sheet-save" id="editSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, deleteDoc, doc, getDoc, setDoc, updateDoc,
+    onSnapshot, query, orderBy
+  } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBc1b0MkVEJtnvXFCXdypH_Z1TEzfe0ZSw",
+    authDomain: "voice-album-f1909.firebaseapp.com",
+    projectId: "voice-album-f1909",
+    storageBucket: "voice-album-f1909.firebasestorage.app",
+    messagingSenderId: "522473149125",
+    appId: "1:522473149125:web:166b691a33258f31fe56ac"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const criesCol = collection(db, 'cries');
+
+  window.VoiceAlbumDB = {
+    addCry: async (data) => {
+      const ref = await addDoc(criesCol, data);
+      return ref.id;
+    },
+    deleteCry: async (id) => {
+      await deleteDoc(doc(db, 'cries', id));
+    },
+    updateCry: async (id, patch) => {
+      await updateDoc(doc(db, 'cries', id), patch);
+    },
+    saveAudio: async (id, base64, mime) => {
+      await setDoc(doc(db, 'cry_audio', id), { audio: base64, mime });
+    },
+    getAudio: async (id) => {
+      const snap = await getDoc(doc(db, 'cry_audio', id));
+      return snap.exists() ? snap.data() : null;
+    },
+    subscribe: (callback) => {
+      const q = query(criesCol, orderBy('ts', 'desc'));
+      return onSnapshot(q, (snapshot) => {
+        const entries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        callback(entries);
+      }, (err) => {
+        console.error('Firestore subscribe error', err);
+      });
+    }
+  };
+  window.dispatchEvent(new Event('voicealbum-db-ready'));
+</script>
+
+<script>
+const REASONS = [
+  {id:'hungry', em:'🍼', label:'おなかすいた'},
+  {id:'diaper', em:'💩', label:'おむつ'},
+  {id:'sleepy', em:'😴', label:'ねむい'},
+  {id:'temp',   em:'🌡️', label:'あつい/さむい'},
+  {id:'hold',   em:'🤗', label:'だっこして'},
+  {id:'burp',   em:'🫧', label:'げっぷ'},
+  {id:'bloating', em:'😖', label:'お腹が張る'},
+  {id:'sick',   em:'🤒', label:'体調不良かも'},
+  {id:'scared', em:'😲', label:'びっくりした'},
+  {id:'unknown',em:'❓', label:'わからない'},
+  {id:'other',  em:'✏️', label:'その他'},
+];
+const reasonMap = Object.fromEntries(REASONS.map(r=>[r.id,r]));
+
+let state = {
+  name: null,
+  entries: [],
+  recording: false,
+  startTime: null,
+  timerInt: null,
+  selectedReason: null,
+  selectedAction: null,
+  micStream: null,
+  mediaRecorder: null,
+  audioChunks: [],
+  lastFeatures: null,
+  lastAudioBase64: null,
+  lastAudioMime: null,
+  suggestion: null,
+  activeTab: 'record',
+  audioCtx: null,
+  analyser: null,
+  liveInt: null,
+  live: null,
+  editingId: null,
+  editReason: null,
+  editAction: null,
+  currentAudio: null,
+  currentPlayingId: null,
+  currentPlayBtn: null,
+  historyFilter: null,
+  expandedGroups: new Set(),
+  showAllHistory: false,
+};
+
+const $ = (sel)=>document.querySelector(sel);
+const $$ = (sel)=>document.querySelectorAll(sel);
+
+function showToast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function waitForDB(){
+  return new Promise(resolve=>{
+    if(window.VoiceAlbumDB) return resolve();
+    window.addEventListener('voicealbum-db-ready', ()=>resolve(), {once:true});
+  });
+}
+
+function arrayBufferToBase64(buf){
+  let binary = '';
+  const bytes = new Uint8Array(buf);
+  const chunk = 0x8000;
+  for(let i=0;i<bytes.length;i+=chunk){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk));
+  }
+  return btoa(binary);
+}
+function base64ToBlob(base64, mime){
+  const byteChars = atob(base64);
+  const bytes = new Uint8Array(byteChars.length);
+  for(let i=0;i<byteChars.length;i++) bytes[i] = byteChars.charCodeAt(i);
+  return new Blob([bytes], {type: mime || 'audio/webm'});
+}
+
+// ---------- Name (device-local only) ----------
+function loadName(){
+  try{ state.name = localStorage.getItem('voicealbum-name'); }catch(e){ state.name = null; }
+}
+function saveName(name){
+  try{ localStorage.setItem('voicealbum-name', name); }catch(e){}
+}
+
+// ---------- Setup ----------
+function initSetup(){
+  $$('.name-choice').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      $$('.name-choice').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      $('#customName').value = '';
+    });
+  });
+  $('#customName').addEventListener('input', ()=>{
+    $$('.name-choice').forEach(b=>b.classList.remove('active'));
+  });
+  $('#setupGo').addEventListener('click', ()=>{
+    const active = document.querySelector('.name-choice.active');
+    const custom = $('#customName').value.trim();
+    const name = custom || (active ? active.dataset.name : '');
+    if(!name){ showToast('お名前を選ぶか入力してください'); return; }
+    state.name = name;
+    saveName(name);
+    boot();
+  });
+}
+
+// ---------- Tabs ----------
+function initTabs(){
+  $$('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      $$('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      $$('.view').forEach(v=>v.classList.remove('active'));
+      $('#view-' + btn.dataset.view).classList.add('active');
+      state.activeTab = btn.dataset.view;
+      if(state.activeTab === 'history') renderHistory();
+      if(state.activeTab === 'stats') renderStats();
+    });
+  });
+}
+
+// ---------- Record flow ----------
+function fmtDuration(sec){
+  const m = Math.floor(sec/60), s = Math.round(sec%60);
+  return m>0 ? `${m}分${s}秒` : `${s}秒`;
+}
+function renderChips(){
+  $('#reasonChips').innerHTML = REASONS.map(r=>
+    `<button class="chip${state.suggestion && state.suggestion.items[0] && state.suggestion.items[0].reasonId===r.id ? ' suggested' : ''}" data-id="${r.id}"><span class="em">${r.em}</span>${r.label}</button>`
+  ).join('');
+  $('#actionChips').innerHTML = REASONS.map(r=>
+    `<button class="chip" data-id="${r.id}" data-group="action"><span class="em">${r.em}</span>${r.label}</button>`
+  ).join('');
+  $$('#reasonChips .chip').forEach(c=>c.addEventListener('click', ()=>{
+    const already = c.classList.contains('selected');
+    $$('#reasonChips .chip').forEach(x=>x.classList.remove('selected'));
+    if(!already){ c.classList.add('selected'); state.selectedReason = c.dataset.id; }
+    else{ state.selectedReason = null; }
+  }));
+  $$('#actionChips .chip').forEach(c=>c.addEventListener('click', ()=>{
+    const already = c.classList.contains('selected');
+    $$('#actionChips .chip').forEach(x=>x.classList.remove('selected'));
+    if(!already){ c.classList.add('selected'); state.selectedAction = c.dataset.id; }
+    else{ state.selectedAction = null; }
+  }));
+}
+
+function frameRMS(seg){
+  let sumSq = 0;
+  for(let i=0;i<seg.length;i++) sumSq += seg[i]*seg[i];
+  return Math.sqrt(sumSq/seg.length);
+}
+function frameZCR(seg){
+  let zc = 0;
+  for(let i=1;i<seg.length;i++) if((seg[i-1]>=0) !== (seg[i]>=0)) zc++;
+  return zc;
+}
+function framePitch(seg, sr){
+  const minLag = Math.floor(sr/500);
+  const maxLag = Math.floor(sr/80);
+  let bestLag = -1, bestCorr = 0;
+  for(let lag=minLag; lag<=maxLag && lag<seg.length; lag++){
+    let corr = 0;
+    for(let i=0;i<seg.length-lag;i++) corr += seg[i]*seg[i+lag];
+    if(corr > bestCorr){ bestCorr = corr; bestLag = lag; }
+  }
+  return bestLag > 0 ? sr/bestLag : null;
+}
+
+function computeAudioFeatures(audioBuffer){
+  const data = audioBuffer.getChannelData(0);
+  const sr = audioBuffer.sampleRate;
+  const frameSize = Math.floor(sr * 0.05);
+  const frames = Math.floor(data.length / frameSize);
+  const rmsList = [];
+  const pitchList = [];
+  let zcrTotal = 0;
+
+  for(let f=0; f<frames; f++){
+    const start = f*frameSize;
+    const seg = data.subarray(start, start+frameSize);
+    const rms = frameRMS(seg);
+    rmsList.push(rms);
+    zcrTotal += frameZCR(seg);
+    if(rms > 0.01){
+      const pitch = framePitch(seg, sr);
+      if(pitch) pitchList.push(pitch);
+    }
+  }
+
+  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+  const std = (arr, m) => arr.length ? Math.sqrt(avg(arr.map(v=>(v-m)*(v-m)))) : 0;
+
+  const avgRms = avg(rmsList);
+  const rmsStd = std(rmsList, avgRms);
+  const avgPitch = avg(pitchList);
+  const pitchStd = std(pitchList, avgPitch);
+  const quietFrames = rmsList.filter(v=>v <= 0.01).length;
+  const pauseRatio = rmsList.length ? quietFrames/rmsList.length : 0;
+  const zcr = frames ? zcrTotal/frames : 0;
+
+  return {
+    avgPitch: Math.round(avgPitch),
+    pitchStd: Math.round(pitchStd),
+    avgRms: Number(avgRms.toFixed(4)),
+    rmsStd: Number(rmsStd.toFixed(4)),
+    pauseRatio: Number(pauseRatio.toFixed(3)),
+    zcr: Number(zcr.toFixed(2)),
+    durationSec: Number(audioBuffer.duration.toFixed(1)),
+  };
+}
+
+const FEATURE_KEYS = ['avgPitch','pitchStd','avgRms','rmsStd','pauseRatio','zcr'];
+// 距離加重投票で、理由ごとのパーセンテージ分布を返す(全履歴を使用)
+function predictDistribution(features){
+  const history = state.entries.filter(e=>e.features && e.reason);
+  const n = history.length;
+  if(!features || n === 0) return {items:[], n};
+
+  const ranges = {};
+  FEATURE_KEYS.forEach(k=>{
+    const vals = history.map(e=>e.features[k]).concat([features[k] || 0]);
+    ranges[k] = {min:Math.min(...vals), max:Math.max(...vals)};
+  });
+  const norm = (obj)=>FEATURE_KEYS.map(k=>{
+    const r = ranges[k];
+    const v = obj[k] || 0;
+    return r.max > r.min ? (v-r.min)/(r.max-r.min) : 0;
+  });
+  const target = norm(features);
+  const weights = {};
+  history.forEach(e=>{
+    const v = norm(e.features);
+    const dist = Math.sqrt(v.reduce((s,val,i)=>s+(val-target[i])*(val-target[i]),0));
+    const w = 1/(dist + 0.05);
+    weights[e.reason] = (weights[e.reason]||0) + w;
+  });
+  const total = Object.values(weights).reduce((a,b)=>a+b,0);
+  const items = Object.entries(weights)
+    .map(([reasonId,w])=>({reasonId, pct: Math.round(w/total*100)}))
+    .sort((a,b)=>b.pct-a.pct);
+  return {items, n, features};
+}
+
+const FEATURE_LABELS = {
+  avgPitch:'声の高さ', pitchStd:'声の高さの変動', avgRms:'音量',
+  rmsStd:'音量の変化', pauseRatio:'鳴き方のリズム', zcr:'音の質感',
+};
+// 予測理由の説明: そのreasonの過去記録平均と今回の特徴が、
+// どの軸で特に近いかを2つ選んで返す
+function explainPrediction(features, reasonId){
+  const group = state.entries.filter(e=>e.features && e.reason===reasonId);
+  const withFeatures = state.entries.filter(e=>e.features);
+  if(!group.length || !withFeatures.length || !features) return '';
+  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+  const ranges = {};
+  FEATURE_KEYS.forEach(k=>{
+    const vals = withFeatures.map(e=>e.features[k]).concat([features[k] || 0]);
+    ranges[k] = {min:Math.min(...vals), max:Math.max(...vals)};
+  });
+  const norm = (v,k)=>{
+    const r = ranges[k];
+    return r.max > r.min ? (v-r.min)/(r.max-r.min) : 0;
+  };
+  const diffs = FEATURE_KEYS.map(k=>{
+    const groupAvg = avg(group.map(e=>e.features[k]));
+    return {k, diff: Math.abs(norm(features[k]||0,k) - norm(groupAvg,k))};
+  }).sort((a,b)=>a.diff-b.diff);
+  const top = diffs.slice(0,2).map(d=>FEATURE_LABELS[d.k]);
+  return top.join('・');
+}
+
+function showSuggestBanner(){
+  const el = $('#suggestBanner');
+  if(!state.suggestion || !state.suggestion.items.length){
+    const n = state.suggestion ? state.suggestion.n : 0;
+    el.innerHTML = `<div class="mic-hint">🎙️ まだ予測に使えるデータがありません(${n}件・データが増えるほど賢くなります)</div>`;
+    return;
+  }
+  const top = state.suggestion.items[0];
+  const r = reasonMap[top.reasonId];
+  const reliability = state.suggestion.n < 50 ? '(データ' + state.suggestion.n + '件・参考程度)' : '(データ' + state.suggestion.n + '件)';
+  const why = explainPrediction(state.suggestion.features, top.reasonId);
+  const whyTxt = why ? `<br><span style="font-size:11px;">└ 判断理由: ${why}が似た過去の記録から</span>` : '';
+  el.innerHTML = `<div class="suggest-banner"><span class="em">🔮</span>予測: <b>${r.em} ${r.label}</b> ${top.pct}% ${reliability}${whyTxt}</div>`;
+}
+
+async function startRecording(){
+  state.recording = true;
+  state.startTime = Date.now();
+  state.audioChunks = [];
+  state.live = {rmsList:[], pitchList:[], zcrTotal:0, frames:0};
+  $('#breathWrap').classList.remove('idle');
+  $('#breathWrap').classList.add('recording');
+  $('#reasonPanel').style.display = 'none';
+  $('#stageLabel').innerHTML = '記録中... <button id="skipTimer">今すぐ理由を選ぶ</button>';
+  $('#skipTimer').addEventListener('click', stopRecording);
+  updateCore();
+  state.timerInt = setInterval(updateCore, 1000);
+
+  try{
+    state.micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    state.mediaRecorder = new MediaRecorder(state.micStream);
+    state.mediaRecorder.ondataavailable = (e)=>{ if(e.data.size>0) state.audioChunks.push(e.data); };
+    state.mediaRecorder.start();
+
+    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = state.audioCtx.createMediaStreamSource(state.micStream);
+    state.analyser = state.audioCtx.createAnalyser();
+    state.analyser.fftSize = 2048;
+    source.connect(state.analyser);
+
+    $('#livePanel').classList.add('show');
+    state.liveInt = setInterval(liveTick, 900);
+  }catch(e){
+    state.mediaRecorder = null;
+  }
+}
+function liveTick(){
+  if(!state.analyser) return;
+  const buf = new Float32Array(state.analyser.fftSize);
+  state.analyser.getFloatTimeDomainData(buf);
+  const rms = frameRMS(buf);
+  state.live.rmsList.push(rms);
+  state.live.zcrTotal += frameZCR(buf);
+  state.live.frames++;
+  if(rms > 0.01){
+    const pitch = framePitch(buf, state.audioCtx.sampleRate);
+    if(pitch) state.live.pitchList.push(pitch);
+  }
+  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+  const std = (arr, m) => arr.length ? Math.sqrt(avg(arr.map(v=>(v-m)*(v-m)))) : 0;
+  const avgRms = avg(state.live.rmsList);
+  const avgPitch = avg(state.live.pitchList);
+  const partialFeatures = {
+    avgPitch: Math.round(avgPitch),
+    pitchStd: Math.round(std(state.live.pitchList, avgPitch)),
+    avgRms: Number(avgRms.toFixed(4)),
+    rmsStd: Number(std(state.live.rmsList, avgRms).toFixed(4)),
+    pauseRatio: state.live.rmsList.length ? state.live.rmsList.filter(v=>v<=0.01).length/state.live.rmsList.length : 0,
+    zcr: state.live.frames ? state.live.zcrTotal/state.live.frames : 0,
+    durationSec: Math.floor((Date.now()-state.startTime)/1000),
+  };
+  renderLivePrediction(predictDistribution(partialFeatures));
+}
+function renderLivePrediction(dist){
+  $('#liveCount').textContent = `データ${dist.n}件`;
+  if(!dist.items.length){
+    $('#liveBars').innerHTML = `<div class="mic-hint">まだ予測に使えるデータがありません。記録を重ねると表示されます。</div>`;
+    $('#liveNote').textContent = '';
+    return;
+  }
+  const top3 = dist.items.slice(0,3);
+  $('#liveBars').innerHTML = top3.map(it=>{
+    const r = reasonMap[it.reasonId];
+    const why = explainPrediction(dist.features, it.reasonId);
+    const whyTxt = why ? `<div style="font-size:10px; color:var(--ink-soft); margin:-2px 0 4px 28px;">└ ${why}が近い</div>` : '';
+    return `<div class="live-row">
+      <div class="em">${r.em}</div>
+      <div class="lab">${r.label}</div>
+      <div class="live-track"><div class="live-fill" style="width:${it.pct}%"></div></div>
+      <div class="pct">${it.pct}%</div>
+    </div>${whyTxt}`;
+  }).join('');
+  $('#liveNote').textContent = dist.n < 50 ? `※データが${dist.n}件のため参考程度です(50件で安定してきます)` : '';
+}
+function updateCore(){
+  const sec = Math.floor((Date.now()-state.startTime)/1000);
+  $('#coreBtn').textContent = fmtDuration(sec);
+}
+async function stopRecording(){
+  clearInterval(state.timerInt);
+  clearInterval(state.liveInt);
+  state.recording = false;
+  $('#breathWrap').classList.remove('recording');
+  $('#breathWrap').classList.add('idle');
+  $('#coreBtn').textContent = '泣きはじめ';
+  $('#stageLabel').textContent = '解析中...';
+  $('#livePanel').classList.remove('show');
+
+  state.lastFeatures = null;
+  state.lastAudioBase64 = null;
+  state.lastAudioMime = null;
+
+  if(state.mediaRecorder && state.mediaRecorder.state !== 'inactive'){
+    await new Promise(resolve=>{
+      state.mediaRecorder.onstop = resolve;
+      state.mediaRecorder.stop();
+    });
+  }
+  if(state.micStream){ state.micStream.getTracks().forEach(t=>t.stop()); state.micStream = null; }
+  if(state.audioCtx){ state.audioCtx.close(); state.audioCtx = null; state.analyser = null; }
+
+  if(state.audioChunks.length){
+    try{
+      const mime = state.mediaRecorder ? (state.mediaRecorder.mimeType || 'audio/webm') : 'audio/webm';
+      const blob = new Blob(state.audioChunks, {type: mime});
+      const arrBuf = await blob.arrayBuffer();
+      state.lastAudioBase64 = arrayBufferToBase64(arrBuf);
+      state.lastAudioMime = mime;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audioBuffer = await ctx.decodeAudioData(arrBuf.slice(0));
+      state.lastFeatures = computeAudioFeatures(audioBuffer);
+      ctx.close();
+    }catch(e){ state.lastFeatures = null; }
+  }
+
+  state.suggestion = state.lastFeatures ? predictDistribution(state.lastFeatures) : null;
+
+  $('#stageLabel').textContent = 'タップして記録スタート';
+  $('#reasonPanel').style.display = 'block';
+  state.selectedReason = null; state.selectedAction = null;
+  $('#memo').value = '';
+  renderChips();
+  showSuggestBanner();
+}
+
+function initRecordUI(){
+  $('#coreBtn').addEventListener('click', ()=>{
+    if(!state.recording) startRecording();
+    else stopRecording();
+  });
+  $('#saveBtn').addEventListener('click', async ()=>{
+    const durationSec = state.lastFeatures ? state.lastFeatures.durationSec
+      : (state.startTime ? Math.max(1, Math.round((Date.now()-state.startTime)/1000)) : null);
+    const cryData = {
+      ts: Date.now(),
+      recordedBy: state.name,
+      durationSec,
+      reason: state.selectedReason || null,
+      action: state.selectedAction || null,
+      memo: $('#memo').value.trim(),
+      features: state.lastFeatures || null,
+      predictedReason: (state.suggestion && state.suggestion.items[0]) ? state.suggestion.items[0].reasonId : null,
+      predictedPct: (state.suggestion && state.suggestion.items[0]) ? state.suggestion.items[0].pct : null,
+    };
+    $('#saveBtn').disabled = true;
+    $('#saveBtn').textContent = '保存中...';
+    try{
+      const id = await window.VoiceAlbumDB.addCry(cryData);
+      if(state.lastAudioBase64){
+        $('#saveBtn').textContent = '音声を保存中...';
+        await window.VoiceAlbumDB.saveAudio(id, state.lastAudioBase64, state.lastAudioMime);
+      }
+      showToast(cryData.reason ? '記録しました 🎉' : '記録しました(理由は履歴から後で入力できます)');
+    }catch(e){
+      showToast('保存に失敗しました。通信環境をご確認ください');
+    }
+    $('#saveBtn').disabled = false;
+    $('#saveBtn').textContent = '記録を保存';
+    $('#reasonPanel').style.display = 'none';
+    state.startTime = null;
+    state.lastFeatures = null;
+    state.lastAudioBase64 = null;
+    state.suggestion = null;
+  });
+}
+
+// ---------- History ----------
+function dayKey(ts){
+  const d = new Date(ts);
+  return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+}
+function todayKey(){ return dayKey(Date.now()); }
+function fmtTime(ts){
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+function volumeLabel(rms){
+  if(rms == null) return null;
+  if(rms < 0.04) return '弱め';
+  if(rms < 0.1) return '普通';
+  if(rms < 0.2) return 'やや強め';
+  return '強め';
+}
+function patternLabel(pauseRatio){
+  if(pauseRatio == null) return null;
+  return pauseRatio > 0.35 ? '断続的' : '連続的';
+}
+function featureBadgesHtml(features){
+  if(!features) return '';
+  const badges = [];
+  if(features.avgPitch) badges.push(`<span class="feature-badge">🎵 ${features.avgPitch}Hz</span>`);
+  const vol = volumeLabel(features.avgRms);
+  if(vol) badges.push(`<span class="feature-badge">🔊 ${vol}</span>`);
+  if(features.durationSec) badges.push(`<span class="feature-badge">⏱️ ${features.durationSec}秒</span>`);
+  const pat = patternLabel(features.pauseRatio);
+  if(pat) badges.push(`<span class="feature-badge">🔁 ${pat}</span>`);
+  return `<div class="feature-badges">${badges.join('')}</div>`;
+}
+function fmtClock(sec){
+  const m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+function stopCurrentAudio(){
+  if(state.currentAudio){
+    state.currentAudio.pause();
+    state.currentAudio = null;
+  }
+  if(state.currentPlayBtn){
+    state.currentPlayBtn.textContent = '▶ 再生';
+  }
+  if(state.currentPlayingId){
+    const prog = document.getElementById('progress-' + state.currentPlayingId);
+    if(prog) prog.classList.remove('show');
+  }
+  state.currentPlayingId = null;
+  state.currentPlayBtn = null;
+}
+async function playAudio(id, btn){
+  // 同じボタンをもう一度押した→停止
+  if(state.currentPlayingId === id){
+    stopCurrentAudio();
+    return;
+  }
+  // 他の音声が再生中なら先に止める(重複再生防止)
+  stopCurrentAudio();
+
+  const original = btn.textContent;
+  btn.disabled = true; btn.textContent = '読み込み中...';
+  try{
+    const audioDoc = await window.VoiceAlbumDB.getAudio(id);
+    if(!audioDoc){ showToast('音声が見つかりません'); btn.disabled = false; btn.textContent = original; return; }
+    const blob = base64ToBlob(audioDoc.audio, audioDoc.mime);
+    const url = URL.createObjectURL(blob);
+    const audioEl = new Audio(url);
+
+    const prog = document.getElementById('progress-' + id);
+    const fill = document.getElementById('fill-' + id);
+    const timeLabel = document.getElementById('time-' + id);
+
+    audioEl.addEventListener('loadedmetadata', ()=>{
+      if(timeLabel) timeLabel.textContent = `0:00 / ${fmtClock(audioEl.duration)}`;
+    });
+    audioEl.addEventListener('timeupdate', ()=>{
+      if(!audioEl.duration) return;
+      const pct = (audioEl.currentTime/audioEl.duration)*100;
+      if(fill) fill.style.width = pct + '%';
+      if(timeLabel) timeLabel.textContent = `${fmtClock(audioEl.currentTime)} / ${fmtClock(audioEl.duration)}`;
+    });
+    audioEl.addEventListener('ended', ()=>{
+      URL.revokeObjectURL(url);
+      stopCurrentAudio();
+    });
+
+    if(prog) prog.classList.add('show');
+    btn.disabled = false;
+    btn.textContent = '■ 停止';
+    state.currentAudio = audioEl;
+    state.currentPlayingId = id;
+    state.currentPlayBtn = btn;
+    audioEl.play();
+  }catch(e){
+    showToast('再生に失敗しました');
+    btn.disabled = false; btn.textContent = original;
+  }
+}
+
+function weekKey(ts){
+  const d = new Date(ts);
+  const day = d.getDay();
+  const diffToMonday = (day===0 ? -6 : 1-day);
+  const monday = new Date(d);
+  monday.setDate(d.getDate()+diffToMonday);
+  monday.setHours(0,0,0,0);
+  return `${monday.getFullYear()}/${monday.getMonth()+1}/${monday.getDate()}`;
+}
+function monthKey(ts){
+  const d = new Date(ts);
+  return `${d.getFullYear()}/${d.getMonth()+1}`;
+}
+function groupIconSummary(entries){
+  const counts = {};
+  entries.forEach(e=>{ if(e.action) counts[e.action] = (counts[e.action]||0)+1; });
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([id])=>reasonMap[id]?.em || '').join('');
+}
+function entryRowHtml(label, content, pending){
+  return `<div class="entry-row"><span class="row-label">${label}</span><span class="row-value${pending?' pending':''}">${content}</span></div>`;
+}
+function entryCardHtml(e){
+  const guess = e.reason ? `${reasonMap[e.reason].em} ${reasonMap[e.reason].label}` : '未入力(タップで入力)';
+  const ai = e.predictedReason ? `${reasonMap[e.predictedReason].em} ${reasonMap[e.predictedReason].label}${e.predictedPct!=null ? ' ('+e.predictedPct+'%)' : ''}` : 'データ不足で未予測';
+  const result = e.action ? `${reasonMap[e.action].em} ${reasonMap[e.action].label}` : '未入力(タップで入力)';
+  const metaParts = [e.recordedBy].filter(Boolean).join(' ・ ');
+  const headerEm = e.action ? reasonMap[e.action].em : (e.reason ? reasonMap[e.reason].em : '❓');
+  return `<div class="entry" data-edit-id="${e.id}">
+    <div class="top">
+      <div class="em">${headerEm}</div>
+      <div class="info">
+        <div class="top-row"><span class="time">${fmtTime(e.ts)}</span></div>
+        <div class="meta">${metaParts}${e.memo ? ' ・ ' + e.memo : ''}</div>
+      </div>
+      <button class="del" data-id="${e.id}">×</button>
+    </div>
+    <div class="entry-rows">
+      ${entryRowHtml('パパママ予測', guess, !e.reason)}
+      ${entryRowHtml('AI予測', ai, !e.predictedReason)}
+      ${entryRowHtml('結果', result, !e.action)}
+    </div>
+    ${featureBadgesHtml(e.features)}
+    <button class="play-btn" data-id="${e.id}">▶ 再生</button>
+    <div class="play-progress" id="progress-${e.id}">
+      <div class="progress-track"><div class="progress-fill" id="fill-${e.id}"></div></div>
+      <div class="progress-time" id="time-${e.id}">0:00 / 0:00</div>
+    </div>
+  </div>`;
+}
+function groupHeaderHtml(key, label, entries){
+  const expanded = state.expandedGroups.has(key);
+  return `<div class="group-header" data-group-key="${key}">
+    <span class="g-label">${expanded ? '▾' : '▸'} ${label}</span>
+    <span class="g-meta"><span class="g-icons">${groupIconSummary(entries)}</span>${entries.length}件</span>
+  </div>${expanded ? entries.map(entryCardHtml).join('') : ''}`;
+}
+
+function initHistoryUI(){
+  $('#filterChips').innerHTML = [`<button class="filter-chip selected" data-id="">すべて</button>`]
+    .concat(REASONS.map(r=>`<button class="filter-chip" data-id="${r.id}"><span class="em">${r.em}</span>${r.label}</button>`))
+    .join('');
+  $$('.filter-chip').forEach(c=>c.addEventListener('click', ()=>{
+    $$('.filter-chip').forEach(x=>x.classList.remove('selected'));
+    c.classList.add('selected');
+    state.historyFilter = c.dataset.id || null;
+    renderHistory();
+  }));
+  $('#showAllBtn').addEventListener('click', ()=>{
+    state.showAllHistory = !state.showAllHistory;
+    $('#showAllBtn').classList.toggle('active', state.showAllHistory);
+    renderHistory();
+  });
+}
+
+function renderHistory(){
+  const list = $('#historyList');
+  const filtered = state.historyFilter
+    ? state.entries.filter(e=>e.action === state.historyFilter)
+    : state.entries;
+
+  if(filtered.length === 0){
+    list.innerHTML = '';
+    $('#emptyHistory').style.display = 'block';
+    return;
+  }
+  $('#emptyHistory').style.display = 'none';
+
+  let html = '';
+  const todayStr = todayKey();
+
+  if(state.showAllHistory){
+    const groups = {};
+    filtered.forEach(e=>{ (groups[dayKey(e.ts)] = groups[dayKey(e.ts)] || []).push(e); });
+    Object.keys(groups).forEach(day=>{
+      const label = day === todayStr ? '今日' : day;
+      html += `<div class="day-group"><div class="day-title">${label}</div>${groups[day].map(entryCardHtml).join('')}</div>`;
+    });
+  } else {
+    const now = Date.now();
+    const oneDay = 86400000;
+    const today = [];
+    const dailyGroups = {};
+    const weeklyGroups = {};
+    const monthlyGroups = {};
+    filtered.forEach(e=>{
+      const diffDays = Math.floor((now - e.ts)/oneDay);
+      if(dayKey(e.ts) === todayStr) today.push(e);
+      else if(diffDays < 7){ const k='day:'+dayKey(e.ts); (dailyGroups[k]=dailyGroups[k]||[]).push(e); }
+      else if(diffDays < 31){ const k='week:'+weekKey(e.ts); (weeklyGroups[k]=weeklyGroups[k]||[]).push(e); }
+      else { const k='month:'+monthKey(e.ts); (monthlyGroups[k]=monthlyGroups[k]||[]).push(e); }
+    });
+
+    if(today.length){
+      html += `<div class="day-group"><div class="day-title">今日</div>${today.map(entryCardHtml).join('')}</div>`;
+    }
+    Object.keys(dailyGroups).forEach(k=>{
+      html += groupHeaderHtml(k, k.replace('day:',''), dailyGroups[k]);
+    });
+    Object.keys(weeklyGroups).forEach(k=>{
+      html += groupHeaderHtml(k, k.replace('week:','')+'の週', weeklyGroups[k]);
+    });
+    Object.keys(monthlyGroups).forEach(k=>{
+      html += groupHeaderHtml(k, k.replace('month:','')+'月', monthlyGroups[k]);
+    });
+  }
+
+  list.innerHTML = html;
+  if(state.currentPlayingId){
+    const activeBtn = list.querySelector(`.play-btn[data-id="${state.currentPlayingId}"]`);
+    const activeProg = document.getElementById('progress-' + state.currentPlayingId);
+    if(activeBtn){ activeBtn.textContent = '■ 停止'; state.currentPlayBtn = activeBtn; }
+    if(activeProg) activeProg.classList.add('show');
+  }
+  $$('.group-header').forEach(el=>el.addEventListener('click', ()=>{
+    const key = el.dataset.groupKey;
+    if(state.expandedGroups.has(key)) state.expandedGroups.delete(key);
+    else state.expandedGroups.add(key);
+    renderHistory();
+  }));
+  $$('.del').forEach(btn=>btn.addEventListener('click', async (ev)=>{
+    ev.stopPropagation();
+    if(!confirm('この記録を削除しますか？')) return;
+    try{ await window.VoiceAlbumDB.deleteCry(btn.dataset.id); }
+    catch(e){ showToast('削除に失敗しました'); }
+  }));
+  $$('.play-btn').forEach(btn=>btn.addEventListener('click', (ev)=>{ ev.stopPropagation(); playAudio(btn.dataset.id, btn); }));
+  $$('.entry').forEach(el=>el.addEventListener('click', ()=>openEditSheet(el.dataset.editId)));
+}
+
+// ---------- Stats ----------
+function renderStats(){
+  const total = state.entries.length;
+  const today = state.entries.filter(e=>dayKey(e.ts) === todayKey()).length;
+  const durs = state.entries.filter(e=>e.durationSec).map(e=>e.durationSec);
+  const avg = durs.length ? Math.round(durs.reduce((a,b)=>a+b,0)/durs.length) : null;
+  $('#statTotal').textContent = total;
+  $('#statToday').textContent = today;
+  $('#statAvgDur').textContent = avg ? fmtDuration(avg) : '–';
+
+  const predicted = state.entries.filter(e=>e.predictedReason);
+  const correct = predicted.filter(e=>e.predictedReason === e.reason);
+  $('#statAccuracy').textContent = predicted.length ? Math.round(correct.length/predicted.length*100) + '%' : '–';
+
+  const counts = {};
+  REASONS.forEach(r=>counts[r.id]=0);
+  state.entries.forEach(e=>{ if(counts[e.reason] !== undefined) counts[e.reason]++; });
+  const max = Math.max(1, ...Object.values(counts));
+  const sorted = REASONS.slice().sort((a,b)=>counts[b.id]-counts[a.id]);
+  $('#reasonStats').innerHTML = sorted.map(r=>`
+    <div class="bar-row">
+      <div class="em">${r.em}</div>
+      <div class="label">${r.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(counts[r.id]/max*100)}%"></div></div>
+      <div class="count">${counts[r.id]}</div>
+    </div>`).join('');
+
+  const buckets = [
+    {label:'深夜(0-6)', min:0, max:6},
+    {label:'朝(6-11)', min:6, max:11},
+    {label:'昼(11-15)', min:11, max:15},
+    {label:'夕(15-19)', min:15, max:19},
+    {label:'夜(19-24)', min:19, max:24},
+  ];
+  const bcounts = buckets.map(()=>0);
+  state.entries.forEach(e=>{
+    const h = new Date(e.ts).getHours();
+    buckets.forEach((b,i)=>{ if(h>=b.min && h<b.max) bcounts[i]++; });
+  });
+  const bmax = Math.max(1, ...bcounts);
+  $('#timeStats').innerHTML = buckets.map((b,i)=>`
+    <div class="bar-row">
+      <div class="em">🕐</div>
+      <div class="label">${b.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(bcounts[i]/bmax*100)}%"></div></div>
+      <div class="count">${bcounts[i]}</div>
+    </div>`).join('');
+}
+
+// ---------- Edit sheet ----------
+function openEditSheet(id){
+  const entry = state.entries.find(e=>e.id === id);
+  if(!entry) return;
+  state.editingId = id;
+  state.editReason = entry.reason || null;
+  state.editAction = entry.action || null;
+  $('#editReasonChips').innerHTML = REASONS.map(r=>
+    `<button class="chip${entry.reason===r.id?' selected':''}" data-id="${r.id}"><span class="em">${r.em}</span>${r.label}</button>`
+  ).join('');
+  $('#editActionChips').innerHTML = REASONS.map(r=>
+    `<button class="chip${entry.action===r.id?' selected':''}" data-id="${r.id}"><span class="em">${r.em}</span>${r.label}</button>`
+  ).join('');
+  $$('#editReasonChips .chip').forEach(c=>c.addEventListener('click', ()=>{
+    const already = c.classList.contains('selected');
+    $$('#editReasonChips .chip').forEach(x=>x.classList.remove('selected'));
+    if(!already){ c.classList.add('selected'); state.editReason = c.dataset.id; }
+    else{ state.editReason = null; }
+  }));
+  $$('#editActionChips .chip').forEach(c=>c.addEventListener('click', ()=>{
+    const already = c.classList.contains('selected');
+    $$('#editActionChips .chip').forEach(x=>x.classList.remove('selected'));
+    if(!already){ c.classList.add('selected'); state.editAction = c.dataset.id; }
+    else{ state.editAction = null; }
+  }));
+  $('#editMemo').value = entry.memo || '';
+  $('#editSheet').classList.add('show');
+}
+function initEditUI(){
+  $('#editCancel').addEventListener('click', ()=>$('#editSheet').classList.remove('show'));
+  $('#editSave').addEventListener('click', async ()=>{
+    if(!state.editingId) return;
+    $('#editSave').disabled = true;
+    try{
+      await window.VoiceAlbumDB.updateCry(state.editingId, {
+        reason: state.editReason || null,
+        action: state.editAction || null,
+        memo: $('#editMemo').value.trim(),
+      });
+      showToast('更新しました');
+    }catch(e){
+      showToast('更新に失敗しました');
+    }
+    $('#editSave').disabled = false;
+    $('#editSheet').classList.remove('show');
+  });
+}
+
+// ---------- Boot ----------
+function boot(){
+  $('#setup').style.display = 'none';
+  $('#mainWrap').style.display = 'block';
+  $('#tabs').style.display = 'flex';
+  $('#whoBtn').textContent = state.name + 'さん';
+  renderChips();
+}
+
+async function main(){
+  initSetup();
+  initTabs();
+  initRecordUI();
+  initEditUI();
+  initHistoryUI();
+  loadName();
+
+  await waitForDB();
+  window.VoiceAlbumDB.subscribe((entries)=>{
+    state.entries = entries;
+    if(state.activeTab === 'history') renderHistory();
+    if(state.activeTab === 'stats') renderStats();
+  });
+
+  if(state.name){ boot(); }
+  else{ $('#setup').style.display = 'block'; }
+}
+main();
+</script>
+</body>
+</html>
